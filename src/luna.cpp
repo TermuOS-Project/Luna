@@ -349,14 +349,10 @@ extern "C" void luna_run(void)
         g_cursor_saved = 0;
         desk.paint_tree(gfx);
         wm.paint_all(gfx);
-
-        // app_terminal_paint();
-
         bar.paint_tree(gfx);
         if (menu.open && menu.visible)
             menu.paint_tree(gfx);
         cursor_draw(gfx);
-
         gfx.present();
     };
 
@@ -386,8 +382,10 @@ extern "C" void luna_run(void)
         }
 
         mouse_state st;
-        if (mouse_get_state(&st) != 0)
-            continue;
+        bool got_mouse = (mouse_get_state(&st) == 0);
+        if (!got_mouse) {
+            /* no mouse event this pass */
+        }
 
         Event ev{};
         ev.x = st.x;
@@ -465,15 +463,26 @@ extern "C" void luna_run(void)
         bool moved = (st.x != g_mx || st.y != g_my);
         
         bool need = full || desk.dirty || bar.dirty || menu.dirty || (drag_win != nullptr);
-        if (need) {
+        for (int i = 0; i < wm.count; i++)
+            if (wm.stack[i] && wm.stack[i]->dirty)
+                need = true;
+
+        if (got_mouse && (need || moved)) {
             desk.dirty = bar.dirty = menu.dirty = false;
-            g_mx = st.x; g_my = st.y;
-            composite();
-        } else if (moved) {
-            cursor_erase(gfx);
-            g_mx = st.x; g_my = st.y;
-            cursor_draw(gfx);
-            gfx.present();
+            for (int i = 0; i < wm.count; i++)
+                if (wm.stack[i])
+                    wm.stack[i]->dirty = false;
+
+            g_mx = st.x;
+            g_my = st.y;
+
+            if (need) {
+                composite();
+            } else {
+                cursor_erase(gfx);
+                cursor_draw(gfx);
+                gfx.present();
+            }
         }
 
         if (kbd_haschar())
