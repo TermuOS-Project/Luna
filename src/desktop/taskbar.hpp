@@ -26,7 +26,7 @@ public:
 
     StartMenu *menu = nullptr;
 
-    void paint(Gfx &g)
+    void paint(Gfx &g) override
     {
         int sx = x, sy = y;
         if (parent)

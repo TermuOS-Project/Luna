@@ -12,7 +12,7 @@
 #include "desktop/deskicon.hpp"
 #include "apps/app.hpp"
 #include "luna_ipc.h"
-#include <new>
+#include "cxxstub.hpp"
 
 extern "C"
 {
