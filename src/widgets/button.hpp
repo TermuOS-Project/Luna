@@ -10,4 +10,6 @@ public:
 
     void paint(Gfx &g) override;
     bool on_event(const Event &e) override;
+
+    void *user = nullptr;
 };
